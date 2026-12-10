@@ -38,4 +38,14 @@ window.openPage=function(p){if(p!=='events'&&p!=='reservations'){panel.hidden=tr
 window.goHome=function(){generation++;mode='';panel.hidden=true;if(dialog.open)dialog.close();form.replaceChildren();content.replaceChildren();logout();originalHome()};
 setInterval(()=>{if(!panel.hidden&&!dialog.open)load()},30000);
 })();
+</script><script>
+(()=>{const d=document.getElementById('kdialog'),f=document.getElementById('kform');let target=null,shift=false;
+const kb=document.createElement('div');kb.id='touchKeyboard';kb.hidden=true;d.append(kb);
+const css=document.createElement('style');css.textContent='#kdialog{width:min(920px,94vw);max-height:92vh;overflow:auto}#touchKeyboard{position:sticky;bottom:0;background:#e5eaf0;padding:8px;border-radius:12px;z-index:5;margin-top:12px}#touchKeyboard[hidden]{display:none}#touchKeyboard .keyrow{display:flex;gap:4px;margin:4px 0;justify-content:center}#touchKeyboard button{flex:1;min-width:0;min-height:44px;border:1px solid #aab8c8;border-radius:7px;background:white;color:#142b45;font-size:clamp(12px,2vw,22px);padding:3px;touch-action:manipulation}';document.head.append(css);
+function valid(e){return e&&f.contains(e)&&e.matches('textarea,input[type=text],input[type=email],input[type=password],input[type=search],input[type=number]')&&!e.readOnly&&!e.disabled}
+function key(k){if(!valid(target))return;if(k==='Hotovo'){kb.hidden=true;target.blur();target=null;return}if(k==='Shift'){shift=!shift;draw();return}let t=target,v=t.value,a=v.length,b=a;try{a=t.selectionStart??a;b=t.selectionEnd??a}catch{}let s=k==='Mezera'?' ':k==='⌫'?'':k;if(k==='⌫'&&a===b)a=Math.max(0,a-1);let next=v.slice(0,a)+s+v.slice(b);if(t.maxLength>=0&&next.length>t.maxLength)return;t.value=next;t.focus({preventScroll:true});try{t.setSelectionRange(a+s.length,a+s.length)}catch{}t.dispatchEvent(new Event('input',{bubbles:true}));if(shift&&k!=='⌫'){shift=false;draw()}}
+function draw(){kb.replaceChildren();let rows=['1234567890','ěščřžýáíéúů','qwertzuiop','asdfghjkl','yxcvbnm','@._-+!?/,'];for(let row of [...rows,['Shift','Mezera','⌫','Hotovo']]){let line=document.createElement('div');line.className='keyrow';for(let c of row){let k=shift&&c.length===1?c.toUpperCase():c;let b=document.createElement('button');b.type='button';b.textContent=k;b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>key(k);line.append(b)}kb.append(line)}}
+function show(e){if(!valid(e.target))return;target=e.target;kb.hidden=false;draw();requestAnimationFrame(()=>target?.scrollIntoView({block:'nearest'}))}
+f.addEventListener('focusin',show);f.addEventListener('click',show);d.addEventListener('close',()=>{if(!d.open){kb.hidden=true;target=null;shift=false}});new MutationObserver(()=>{if(!d.open||!valid(target)){kb.hidden=true;target=null}}).observe(f,{childList:true,subtree:true});
+})();
 </script></body></html>
